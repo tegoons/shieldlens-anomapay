@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShieldLens — See what your payment reveals (AnomaPay on BNB Chain)</title>
+<meta name="description" content="Interactive simulator that makes onchain privacy easy to understand: compare a public ERC-20 payment with an AnomaPay shielded transfer on BNB Chain.">
+<style>
+:root{--bg:#0b0e14;--card:#141926;--card2:#1a2133;--text:#e8ecf4;--muted:#9aa6bd;--accent:#f0b90b;--teal:#2dd4bf;--red:#f87171;--border:#26304a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{padding:56px 20px 28px;text-align:center;background:radial-gradient(900px 380px at 50% -80px,#f0b90b33,transparent)}
+h1{font-size:clamp(32px,6vw,54px);margin:0 0 10px}h1 .lens{color:var(--accent)}
+.tag{color:var(--muted);max-width:680px;margin:0 auto;font-size:18px}
+.badge{display:inline-block;margin-top:18px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;color:var(--teal);font-size:14px}
+main{max-width:1020px;margin:0 auto;padding:20px}
+section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;margin:22px 0}
+h2{margin-top:0;font-size:24px}h2 .n{color:var(--accent)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:14px;flex-wrap:wrap}.col{flex:1;min-width:260px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:16px}
+button{background:var(--accent);color:#111;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px;margin:6px 6px 6px 0}
+button.alt{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+button.teal{background:var(--teal);color:#06231f}
+.toggle{display:flex;gap:8px;margin:14px 0}.toggle button{flex:1;background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.toggle button.on{background:var(--accent);color:#111;border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:10px;border-bottom:1px solid var(--border);text-align:left}
+.vis{color:var(--red);font-weight:700}.hid{color:var(--teal);font-weight:700}
+.balances{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.bal{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px}.bal b{font-size:26px;display:block}.bal span{color:var(--muted);font-size:13px}
+#log{list-style:none;padding:0}#log li{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:8px 0;font-size:14px}
+.meter{height:18px;background:var(--card2);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.meter div{height:100%;background:linear-gradient(90deg,var(--teal),var(--accent),var(--red));transition:width .4s}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.check input{width:auto;margin-top:4px}
+.quiz-opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.quiz-opt.right{border-color:var(--teal);color:var(--teal)}.quiz-opt.wrong{border-color:var(--red);color:var(--red)}
+footer{text-align:center;color:var(--muted);padding:30px 20px;font-size:14px}
+a{color:var(--accent)}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700}
+.flow .step{background:var(--card2);border:1px solid var(--border);padding:10px 14px;border-radius:10px}
+.flow .arrow{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Shield<span class="lens">Lens</span></h1>
+  <p class="tag">Every public payment is a postcard. ShieldLens lets you <b>see exactly what a stranger learns</b> from your onchain payment — and what stays private with an <b>AnomaPay shielded transfer on BNB Chain</b>.</p>
+  <span class="badge">BNB Chain Privacy Hackathon · AnomaPay track · educational simulator — no wallet, no real funds</span>
+</header>
+<main>
+
+<section id="compare">
+  <h2><span class="n">1.</span> Public postcard vs shielded envelope</h2>
+  <p class="muted">Type a payment, flip the mode, and read the block-explorer view a stranger would get.</p>
+  <div class="row">
+    <div class="col"><label>Sender</label><input id="sender" value="0xYourSalaryWallet"></div>
+    <div class="col"><label>Receiver</label><input id="receiver" value="0xLandlord"></div>
+    <div class="col"><label>Amount</label><input id="amount" type="number" value="850"></div>
+    <div class="col"><label>Token</label><select id="token"><option>USDT</option><option>USDC</option><option>BNB (wrapped)</option></select></div>
+  </div>
+  <div class="toggle">
+    <button id="modePublic" class="on">🌐 Public ERC-20 transfer</button>
+    <button id="modeShielded">🛡️ AnomaPay shielded transfer</button>
+  </div>
+  <table><thead><tr><th>What an observer checks</th><th>What they learn</th><th></th></tr></thead><tbody id="observerBody"></tbody></table>
+  <p id="compareVerdict" class="muted"></p>
+</section>
+
+<section id="sim">
+  <h2><span class="n">2.</span> Try the shielded pool: mint → transfer → burn</h2>
+  <div class="flow"><span class="step">EVM wallet</span><span class="arrow">— mint →</span><span class="step">🛡️ Shielded pool</span><span class="arrow">— transfer →</span><span class="step">Receiver (shielded)</span><span class="arrow">— burn →</span><span class="step">EVM wallet</span></div>
+  <p class="muted">You start with 1,000 demo USDT in a public wallet. Shield some, pay a friend privately (watch the automatic change-back), then withdraw. Every step shows the public view vs your private view.</p>
+  <div class="balances">
+    <div class="bal"><b id="bPublic">1000</b><span>Public wallet (anyone can see)</span></div>
+    <div class="bal"><b id="bShielded">0</b><span>Your shielded balance (only you)</span></div>
+    <div class="bal"><b id="bReceiver">0</b><span>Receiver shielded balance</span></div>
+    <div class="bal"><b id="bPool">0</b><span>Aggregate pool total (public)</span></div>
+  </div>
+  <div class="row">
+    <div class="col"><label>Amount</label><input id="simAmount" type="number" value="300"></div>
+  </div>
+  <button id="btnMint">Mint (shield)</button>
+  <button id="btnTransfer" class="teal">Transfer (private send)</button>
+  <button id="btnBurn" class="alt">Burn (withdraw)</button>
+  <button id="btnReset" class="alt">Reset</button>
+  <p id="simMsg" class="muted"></p>
+  <ul id="log"></ul>
+</section>
+
+<section id="payroll">
+  <h2><span class="n">3.</span> Payroll: who else reads the payslip?</h2>
+  <p class="muted">A 4-person team paid on BNB Chain. Toggle the mode to see what coworkers and competitors learn.</p>
+  <div class="toggle">
+    <button id="payPublic" class="on">🌐 Public payroll</button>
+    <button id="payShielded">🛡️ Shielded payroll (AnomaPay)</button>
+  </div>
+  <div id="payrollOut"></div>
+</section>
+
+<section id="exposure">
+  <h2><span class="n">4.</span> How glass is your wallet?</h2>
+  <p class="muted">Tick your habits. This is the exposure a shielded balance is designed to cut.</p>
+  <div id="habits"></div>
+  <div class="meter"><div id="meterFill" style="width:0%"></div></div>
+  <p><b id="scoreOut">0 / 100 — Low exposure</b></p>
+  <p class="muted" id="scoreTip"></p>
+</section>
+
+<section id="quiz">
+  <h2><span class="n">5.</span> 60-second privacy check</h2>
+  <div id="quizOut"></div>
+  <p><b id="quizScore"></b></p>
+</section>
+
+<section>
+  <h2>How AnomaPay actually works</h2>
+  <p>AnomaPay is a privacy-preserving payments network for shielded transfers of ERC-20 tokens on EVM chains — live on BNB Smart Chain among others, no bridge to a separate privacy chain. Deposits (<b>mint</b>) create a private resource encrypted to you inside a shielded pool anchored by the Anoma Protocol Adapter contract. <b>Transfers</b> between AnomaPay users are authorized by zero-knowledge proofs, so amount and parties stay hidden; oversized resources return a change-back resource automatically. <b>Burn</b> withdraws back to a public EVM address. The aggregate pool balance remains public — who owns what inside it does not. Gas can be paid in the token you are sending (gas abstraction).</p>
+  <p class="muted">ShieldLens is an educational simulator of that model. It never connects a wallet and moves no funds. Sources: <a href="https://docs.anoma.net/anoma-pay-introduction">AnomaPay introduction</a> · <a href="https://docs.anoma.net/transfers">Transfers (mint / transfer / burn)</a> · <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon">HackQuest hackathon page</a></p>
+</section>
+</main>
+<footer>Built by @tegoons for the BNB Chain Privacy Hackathon — AnomaPay track “Onchain Privacy Made Easy”. LLM-assisted build, disclosed honestly.</footer>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
