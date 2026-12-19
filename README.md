@@ -12,23 +12,25 @@
 
 **How it uses the sponsor's tech:** The simulator faithfully models AnomaPay's documented mechanics — **mint** (EVM → shielded pool, private resource encrypted to you), **transfer** (shielded → shielded, ZK-proven, amount and parties hidden, automatic change-back resource), **burn** (shielded pool → EVM), the public aggregate pool balance vs private ownership, and gas abstraction. Sources: [AnomaPay introduction](https://docs.anoma.net/anoma-pay-introduction), [Transfers](https://docs.anoma.net/transfers). AnomaPay V1 is live on BNB Smart Chain among other EVM networks; no bridge to a separate privacy chain.
 
-## What's inside (5 interactive modules)
+## What's inside (5 simulator modules + 1 real SDK module)
 1. **Public postcard vs shielded envelope** — type a payment, flip modes, read the exact block-explorer view a stranger gets.
 2. **Shielded pool simulator** — mint / transfer / burn with live balances, change-back, and a public-view vs private-view log for every step.
 3. **Payroll leak demo** — a 4-person team; public payroll exposes every salary, shielded payroll exposes none.
 4. **"How glass is your wallet?"** — exposure score (0–100) from real habits, with fix order.
 5. **60-second privacy check** — 5-question quiz with explanations.
+6. **Pay Address Lab (real SDK)** — generate, validate, and decode a genuine AnomaPay Pay Address in the browser using the official `@anomaorg/anoma-app-sdk` v2.0.1 (`initSdk`, `createUserKeyring`, `encodePayAddress`, `isValidPayAddress`, `decodePayAddress`). DEMO only: the temporary keyring is created locally and discarded, never stored or shown; no wallet, signing, or transaction.
 
 ## Run it
-No build step, no dependencies, no wallet, no funds:
+The simulator needs no build step. The Pay Address Lab ships pre-bundled (`assets/js/payaddress.bundle.js` + same-origin WASM under `generated/`); rebuilding it needs Node ≥22:
 ```bash
-# any static server, or just open index.html
 python3 -m http.server 8000
-node test.js   # unit tests for the core logic
+node test.js              # 10/10 simulator unit tests
+npm install --ignore-scripts && npm run build   # rebuild SDK bundle + copy WASM
+npm test                  # simulator tests + 9/9 Pay Address SDK tests
 ```
 
 ## Honest limitations
-- Educational **simulator**, not a live AnomaPay integration: it models the documented flow locally and never connects a wallet or moves funds. That is deliberate — the track explicitly welcomes LLM-assisted and non-code entries that make privacy easier to understand, and a zero-risk simulator is the fastest way for a newcomer to *feel* the difference before shielding real assets.
+- Modules 1–5 are an educational **simulator**: they model the documented AnomaPay flow locally and never connect a wallet or move funds. Module 6 is a **real SDK integration** limited to Pay Address generation/validation/decoding — it does not send, receive, mint, or burn real assets, and demo addresses must never receive funds.
 - Exposure-score weights are heuristic teaching values, not a formal privacy metric.
 - Built with LLM assistance, disclosed per track rules.
 

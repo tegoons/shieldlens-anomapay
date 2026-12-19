@@ -112,6 +112,25 @@ a{color:var(--accent)}
   <p><b id="quizScore"></b></p>
 </section>
 
+<section id="payaddress">
+  <h2><span class="n">6.</span> Pay Address Lab — real AnomaPay SDK <span class="badge">DEMO</span></h2>
+  <p class="muted">This module is <b>not a simulation</b>: it runs the official <b>@anomaorg/anoma-app-sdk</b> in your browser.
+  A Pay Address is the public address you share so others can send you shielded payments — it encodes your public keys, never your secrets.
+  <br><i>Modul ini memakai SDK resmi AnomaPay sungguhan di browser kamu. Pay Address adalah alamat publik untuk menerima pembayaran privat — isinya kunci publik, bukan rahasia.</i></p>
+  <p class="muted">⚠ DEMO only: addresses generated here use a throwaway keyring created locally and immediately discarded. Nothing is stored, no wallet is connected, no transaction happens. Never send real funds to a demo address.</p>
+  <button id="paGenerate" class="teal">Generate DEMO Pay Address</button>
+  <label>Pay Address</label>
+  <input id="paInput" type="text" placeholder="Generate one above, or paste a Pay Address to check it" autocomplete="off" spellcheck="false">
+  <div>
+    <button id="paValidate">Validate</button>
+    <button id="paDecode" class="alt">Decode</button>
+  </div>
+  <p id="paStatus" class="muted"></p>
+  <div id="paResult"></div>
+  <p class="muted">What stays private: your secret keys, your balance, and the amount/parties of shielded transfers.
+  What a Pay Address reveals: only the public keys inside it — that is exactly what it is designed to share.</p>
+</section>
+
 <section>
   <h2>How AnomaPay actually works</h2>
   <p>AnomaPay is a privacy-preserving payments network for shielded transfers of ERC-20 tokens on EVM chains — live on BNB Smart Chain among others, no bridge to a separate privacy chain. Deposits (<b>mint</b>) create a private resource encrypted to you inside a shielded pool anchored by the Anoma Protocol Adapter contract. <b>Transfers</b> between AnomaPay users are authorized by zero-knowledge proofs, so amount and parties stay hidden; oversized resources return a change-back resource automatically. <b>Burn</b> withdraws back to a public EVM address. The aggregate pool balance remains public — who owns what inside it does not. Gas can be paid in the token you are sending (gas abstraction).</p>
@@ -121,5 +140,6 @@ a{color:var(--accent)}
 <footer>Built by @tegoons for the BNB Chain Privacy Hackathon — AnomaPay track “Onchain Privacy Made Easy”. LLM-assisted build, disclosed honestly.</footer>
 <script src="logic.js"></script>
 <script src="app.js"></script>
+<script type="module" src="assets/js/payaddress.bundle.js"></script>
 </body>
 </html>

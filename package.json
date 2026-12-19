@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@anomaorg/anoma-app-sdk": "2.0.1",
+    "viem": "^2.53.1",
+    "zod": "^4.1.13"
+  },
+  "description": "ShieldLens \u2014 AnomaPay privacy simulator + real Pay Address SDK lab for the BNB Chain Privacy Hackathon",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "shieldlens-anomapay",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/payaddress.js --bundle --format=esm --platform=browser --outfile=assets/js/payaddress.bundle.js && node scripts/copy-wasm.mjs",
+    "test": "node test.js && node test-payaddress.mjs"
+  },
+  "version": "0.2.0"
+}
