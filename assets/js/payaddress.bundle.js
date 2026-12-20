@@ -6112,10 +6112,10 @@ function hexPrefix(bytes, n = 6) {
 }
 function describeDecoded(keys) {
   const rows = [
-    ["Authority public key", keys.authorityPublicKey, "Identifies who can authorize spending resources sent to this address."],
-    ["Discovery public key", keys.discoveryPublicKey, "Lets the owner's indexer find incoming shielded resources."],
-    ["Encryption public key", keys.encryptionPublicKey, "Senders encrypt the new resource to this key; only the owner can decrypt it."],
-    ["Nullifier key commitment", keys.nullifierKeyCommitment, "Commitment used to prevent double-spending without revealing the owner."]
+    ["Authority public key", keys.authorityPublicKey, "Public identity of who may authorize spending. It is safe to share; the matching secret key is what must stay private."],
+    ["Discovery public key", keys.discoveryPublicKey, "Helps the owner's app find incoming shielded resources. It does not reveal amounts to outsiders."],
+    ["Encryption public key", keys.encryptionPublicKey, "Senders lock (encrypt) the new resource to this public key; only the owner's secret key can open it."],
+    ["Nullifier key commitment", keys.nullifierKeyCommitment, "A fingerprint used to stop double-spending without naming the owner. It is not the secret nullifier key itself."]
   ];
   return rows.map(([label, bytes, why]) => `<li><b>${label}</b> (${bytes.length} bytes, starts ${hexPrefix(bytes)})<br><span class="muted">${why}</span></li>`).join("");
 }
@@ -6127,7 +6127,7 @@ async function onGenerate() {
     const payAddress = encodePayAddress(extractUserPublicKeys(keyring));
     $("paInput").value = payAddress;
     $("paResult").innerHTML = `<p class="hid">\u2705 DEMO Pay Address generated locally with the official SDK (${payAddress.length} characters).</p><p class="muted">This is a throwaway demo identity created in your browser just now. Its secret keys were discarded and are not backed up \u2014 do not send real funds to it. In the real AnomaPay app, the owner keeps the keyring safely and shares only this public address.</p>`;
-    setStatus("SDK ready. Generate succeeded \u2014 now try Validate and Decode.", true);
+    setStatus("Step 1 done. Next: tap 2 \xB7 Validate, then 3 \xB7 Decode + round-trip.", true);
   } catch (err2) {
     setStatus("SDK failed to initialize: " + err2.message, false);
   }
@@ -6148,7 +6148,7 @@ async function onValidate() {
     $("paResult").innerHTML = valid ? `<p class="hid">\u2705 Valid Pay Address according to the official SDK (structure + CRC32 checksum OK).</p>
          <p class="muted">Valid only means well-formed. It does not prove who owns it, that it has funds, or that sending to it is safe.</p>` : `<p class="vis">\u274C Not a valid Pay Address according to the official SDK.</p>
          <p class="muted">It may be truncated, corrupted, or not a Pay Address at all. A single changed character breaks the checksum.</p>`;
-    setStatus(valid ? "Validation: valid." : "Validation: invalid.", valid);
+    setStatus(valid ? "Step 2 done: valid. Next: tap 3 \xB7 Decode + round-trip." : "Step 2: invalid address.", valid);
   } catch (err2) {
     setStatus("Validation error: " + err2.message, false);
   }
@@ -6170,7 +6170,7 @@ async function onDecode() {
     const keys = decodePayAddress(value);
     const roundTrip = encodePayAddress(keys) === value;
     $("paResult").innerHTML = `<p class="hid">\u{1F50D} Decoded with the official SDK. A Pay Address is just four public components plus a checksum:</p><ul>${describeDecoded(keys)}</ul><p class="muted">Re-encoding the decoded keys ${roundTrip ? "reproduces the exact same address \u2705" : "did NOT reproduce the address \u26A0"}. What anyone can read from a Pay Address: these public keys. What stays private: the secret keys, the owner's balance, and the amount/parties of shielded transfers. Sharing a Pay Address is meant to be safe \u2014 losing the secret keyring is not.</p>`;
-    setStatus("Decode succeeded.", true);
+    setStatus(roundTrip ? "Steps 3-4 done: decoded and round-trip matches exactly." : "Decode done, round-trip mismatch.", roundTrip);
   } catch (err2) {
     setStatus("Decode error: " + err2.message, false);
   }

@@ -1,0 +1,12 @@
+ShieldLens
+Copyright (c) 2026 Tegoons. Licensed under the MIT License (see LICENSE).
+The MIT license covers ShieldLens' own code only, not third-party components.
+
+Third-party components (retain their own licenses; full texts ship with each package):
+- @anomaorg/anoma-app-sdk 2.0.1 and @anomaorg/arm-bindings 2.0.0 — Apache License 2.0
+  https://www.apache.org/licenses/LICENSE-2.0 (Pay Address SDK; attribution retained per Apache-2.0 §4)
+- crc-32 1.2.2 — Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+- @ubjs/core 0.31.0-5 and uniffi-bindgen-react-native 0.31.0-5 — Mozilla Public License 2.0
+  https://www.mozilla.org/MPL/2.0/ (file-level copyleft; source of those files remains available under MPL-2.0)
+- viem, zod, esbuild and remaining transitive dependencies (45 packages) — MIT License
+  https://opensource.org/license/mit

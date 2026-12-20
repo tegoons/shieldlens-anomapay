@@ -40,10 +40,10 @@ function hexPrefix(bytes, n = 6) {
 
 function describeDecoded(keys) {
   const rows = [
-    ["Authority public key", keys.authorityPublicKey, "Identifies who can authorize spending resources sent to this address."],
-    ["Discovery public key", keys.discoveryPublicKey, "Lets the owner's indexer find incoming shielded resources."],
-    ["Encryption public key", keys.encryptionPublicKey, "Senders encrypt the new resource to this key; only the owner can decrypt it."],
-    ["Nullifier key commitment", keys.nullifierKeyCommitment, "Commitment used to prevent double-spending without revealing the owner."],
+    ["Authority public key", keys.authorityPublicKey, "Public identity of who may authorize spending. It is safe to share; the matching secret key is what must stay private."],
+    ["Discovery public key", keys.discoveryPublicKey, "Helps the owner's app find incoming shielded resources. It does not reveal amounts to outsiders."],
+    ["Encryption public key", keys.encryptionPublicKey, "Senders lock (encrypt) the new resource to this public key; only the owner's secret key can open it."],
+    ["Nullifier key commitment", keys.nullifierKeyCommitment, "A fingerprint used to stop double-spending without naming the owner. It is not the secret nullifier key itself."],
   ];
   return rows
     .map(([label, bytes, why]) =>
@@ -65,7 +65,7 @@ async function onGenerate() {
       `<p class="muted">This is a throwaway demo identity created in your browser just now. ` +
       `Its secret keys were discarded and are not backed up — do not send real funds to it. ` +
       `In the real AnomaPay app, the owner keeps the keyring safely and shares only this public address.</p>`;
-    setStatus("SDK ready. Generate succeeded — now try Validate and Decode.", true);
+    setStatus("Step 1 done. Next: tap 2 · Validate, then 3 · Decode + round-trip.", true);
   } catch (err) {
     setStatus("SDK failed to initialize: " + err.message, false);
   }
@@ -90,7 +90,7 @@ async function onValidate() {
          <p class="muted">Valid only means well-formed. It does not prove who owns it, that it has funds, or that sending to it is safe.</p>`
       : `<p class="vis">❌ Not a valid Pay Address according to the official SDK.</p>
          <p class="muted">It may be truncated, corrupted, or not a Pay Address at all. A single changed character breaks the checksum.</p>`;
-    setStatus(valid ? "Validation: valid." : "Validation: invalid.", valid);
+    setStatus(valid ? "Step 2 done: valid. Next: tap 3 · Decode + round-trip." : "Step 2: invalid address.", valid);
   } catch (err) {
     setStatus("Validation error: " + err.message, false);
   }
@@ -118,7 +118,7 @@ async function onDecode() {
       `<p class="muted">Re-encoding the decoded keys ${roundTrip ? "reproduces the exact same address ✅" : "did NOT reproduce the address ⚠"}. ` +
       `What anyone can read from a Pay Address: these public keys. What stays private: the secret keys, the owner's balance, ` +
       `and the amount/parties of shielded transfers. Sharing a Pay Address is meant to be safe — losing the secret keyring is not.</p>`;
-    setStatus("Decode succeeded.", true);
+    setStatus(roundTrip ? "Steps 3-4 done: decoded and round-trip matches exactly." : "Decode done, round-trip mismatch.", roundTrip);
   } catch (err) {
     setStatus("Decode error: " + err.message, false);
   }

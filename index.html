@@ -34,6 +34,8 @@ table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:10px;bor
 .check{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.check input{width:auto;margin-top:4px}
 .quiz-opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--text);border:1px solid var(--border);font-weight:400}
 .quiz-opt.right{border-color:var(--teal);color:var(--teal)}.quiz-opt.wrong{border-color:var(--red);color:var(--red)}
+@media(max-width:640px){header{padding:36px 14px 20px}main{padding:12px}section{padding:18px 14px;margin:14px 0}button{min-height:48px;width:100%;margin:6px 0}.toggle button{width:auto;min-height:48px}.col{min-width:0;flex-basis:100%}table{display:block;overflow-x:auto}#paInput{word-break:break-all;font-size:13px}.flow .step{flex:1 1 40%;text-align:center}}
+.disclosure{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.disclosure div{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px}
 footer{text-align:center;color:var(--muted);padding:30px 20px;font-size:14px}
 a{color:var(--accent)}
 .flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700}
@@ -48,6 +50,14 @@ a{color:var(--accent)}
   <span class="badge">BNB Chain Privacy Hackathon · AnomaPay track · educational simulator — no wallet, no real funds</span>
 </header>
 <main>
+<section id="disclosure">
+  <h2>What is real, what is simulated</h2>
+  <div class="disclosure">
+    <div><b class="hid">✅ Real SDK, tested</b><p class="muted">Module 6 Pay Address Lab runs the official @anomaorg/anoma-app-sdk in your browser: generate, validate, decode, and round-trip a Pay Address. Tested 9/9.</p></div>
+    <div><b>🎓 Educational simulation</b><p class="muted">Modules 1–5 model mint / transfer / burn locally with demo numbers. "Shielded" there describes the AnomaPay design being explained, not a transaction this page performed. The exposure score is a heuristic teaching aid, not a privacy measurement.</p></div>
+    <div><b class="vis">⛔ Not implemented here</b><p class="muted">No wallet connect, no signing, no real shielded payment, no funds moved. This page must never be described as having sent a private payment.</p></div>
+  </div>
+</section>
 
 <section id="compare">
   <h2><span class="n">1.</span> Public postcard vs shielded envelope</h2>
@@ -118,17 +128,20 @@ a{color:var(--accent)}
   A Pay Address is the public address you share so others can send you shielded payments — it encodes your public keys, never your secrets.
   <br><i>Modul ini memakai SDK resmi AnomaPay sungguhan di browser kamu. Pay Address adalah alamat publik untuk menerima pembayaran privat — isinya kunci publik, bukan rahasia.</i></p>
   <p class="muted">⚠ DEMO only: addresses generated here use a throwaway keyring created locally and immediately discarded. Nothing is stored, no wallet is connected, no transaction happens. Never send real funds to a demo address.</p>
-  <button id="paGenerate" class="teal">Generate DEMO Pay Address</button>
+  <div class="flow"><span class="step">1 Generate</span><span class="arrow">→</span><span class="step">2 Validate</span><span class="arrow">→</span><span class="step">3 Decode</span><span class="arrow">→</span><span class="step">4 Round-trip check</span></div>
+  <p class="muted">Follow the four steps in order. Step 4 happens inside Decode: the decoded public keys are re-encoded and compared character-for-character with the original address.</p>
+  <button id="paGenerate" class="teal">1 · Generate DEMO Pay Address</button>
   <label>Pay Address</label>
   <input id="paInput" type="text" placeholder="Generate one above, or paste a Pay Address to check it" autocomplete="off" spellcheck="false">
   <div>
-    <button id="paValidate">Validate</button>
-    <button id="paDecode" class="alt">Decode</button>
+    <button id="paValidate">2 · Validate</button>
+    <button id="paDecode" class="alt">3 · Decode + round-trip</button>
   </div>
   <p id="paStatus" class="muted"></p>
   <div id="paResult"></div>
-  <p class="muted">What stays private: your secret keys, your balance, and the amount/parties of shielded transfers.
-  What a Pay Address reveals: only the public keys inside it — that is exactly what it is designed to share.</p>
+  <p class="muted"><b>Observer view — what anyone holding this Pay Address can see:</b> the four public components shown by Decode, nothing more.
+  <b>What they cannot see from the address alone:</b> secret keys, balance, or past/future transfer amounts and counterparties.
+  <b>What must not be claimed:</b> a valid/demo address does not prove ownership, funds, safety, or that any shielded payment happened on this page.</p>
 </section>
 
 <section>
